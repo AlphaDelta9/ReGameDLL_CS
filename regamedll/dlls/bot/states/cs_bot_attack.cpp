@@ -232,6 +232,33 @@ void AttackState::OnUpdate(CCSBot *me)
 		return;
 	}
 
+	// CSO human anti-zombie kiting: backpedal and strafe while firing when zombies close in
+	if (TheCSBots()->IsCSOZombieMode() && !me->IsUsingKnife() && me->IsEnemyVisible())
+	{
+		float distToEnemy = (pEnemy->pev->origin - me->pev->origin).Length();
+		const float kiteStartRange = 380.0f;
+		const float kitePanicRange = 180.0f;
+
+		if (distToEnemy < kiteStartRange)
+		{
+			m_crouchAndHold = false;
+			me->StandUp();
+			me->ForceRun(0.5f);
+			me->MoveBackward();
+
+			if (distToEnemy < kitePanicRange)
+			{
+				if (((int)(gpGlobals->time * 2.0f) + me->entindex()) & 1)
+					me->StrafeLeft();
+				else
+					me->StrafeRight();
+			}
+
+			me->FireWeaponAtEnemy();
+			return;
+		}
+	}
+
 	// Knife fighting
 	// We need to pathfind right to the enemy to cut him
 	if (me->IsUsingKnife())

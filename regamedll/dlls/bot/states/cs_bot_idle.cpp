@@ -111,6 +111,20 @@ void IdleState::OnUpdate(CCSBot *me)
 		return;
 	}
 
+	// Auto-clear one-shot CSO objectives (supply box / checkpoint) once a bot reaches them
+	if (TheCSBots()->HasCSOObjective())
+	{
+		int objType = TheCSBots()->GetCSOObjectiveType();
+		if (objType == CCSBotManager::CSO_OBJ_SUPPLY || objType == CCSBotManager::CSO_OBJ_ESCAPE)
+		{
+			const float reachRadiusSq = 96.0f * 96.0f;
+			if ((me->pev->origin - TheCSBots()->GetCSOObjectivePos()).LengthSquared() <= reachRadiusSq)
+			{
+				TheCSBots()->ClearCSOObjective();
+			}
+		}
+	}
+
 	// Scenario logic
 	switch (TheCSBots()->GetScenario())
 	{
@@ -133,6 +147,28 @@ void IdleState::OnUpdate(CCSBot *me)
 			me->Run();
 			me->Hunt();
 			return;
+		}
+
+		// Follow plugin-provided CSO objective (supply box / camp spot) if active
+		if (TheCSBots()->HasCSOObjective())
+		{
+			int objType = TheCSBots()->GetCSOObjectiveType();
+			const Vector &objPos = TheCSBots()->GetCSOObjectivePos();
+			if (objType == CCSBotManager::CSO_OBJ_SUPPLY)
+			{
+				me->SetTask(CCSBot::COLLECT_SUPPLY);
+				me->SetDisposition(CCSBot::OPPORTUNITY_FIRE);
+				me->Run();
+				me->MoveTo(&objPos, FASTEST_ROUTE);
+				return;
+			}
+			else if (objType == CCSBotManager::CSO_OBJ_CAMP)
+			{
+				me->SetTask(CCSBot::HUMAN_DEFEND_CAMP);
+				me->SetDisposition(CCSBot::OPPORTUNITY_FIRE);
+				me->Hide(&objPos, RANDOM_FLOAT(10.0f, 25.0f));
+				return;
+			}
 		}
 
 		// Human bot: prefer marked zombie camp spot, otherwise defend/hunt
@@ -160,6 +196,16 @@ void IdleState::OnUpdate(CCSBot *me)
 			me->SetDisposition(CCSBot::ENGAGE_AND_INVESTIGATE);
 			me->Run();
 			me->Hunt();
+			return;
+		}
+
+		if (TheCSBots()->HasCSOObjective() && TheCSBots()->GetCSOObjectiveType() == CCSBotManager::CSO_OBJ_ESCAPE)
+		{
+			const Vector &objPos = TheCSBots()->GetCSOObjectivePos();
+			me->SetTask(CCSBot::ESCAPE_RUN);
+			me->SetDisposition(CCSBot::OPPORTUNITY_FIRE);
+			me->Run();
+			me->MoveTo(&objPos, FASTEST_ROUTE);
 			return;
 		}
 
@@ -206,6 +252,16 @@ void IdleState::OnUpdate(CCSBot *me)
 			return;
 		}
 
+		if (TheCSBots()->HasCSOObjective())
+		{
+			const Vector &objPos = TheCSBots()->GetCSOObjectivePos();
+			me->SetTask(TheCSBots()->GetCSOObjectiveType() == CCSBotManager::CSO_OBJ_BOSS ? CCSBot::ATTACK_BOSS_ENTITY : CCSBot::ESCAPE_RUN);
+			me->SetDisposition(CCSBot::ENGAGE_AND_INVESTIGATE);
+			me->Run();
+			me->MoveTo(&objPos, FASTEST_ROUTE);
+			return;
+		}
+
 		me->Hunt();
 		return;
 	}
@@ -224,6 +280,16 @@ void IdleState::OnUpdate(CCSBot *me)
 				me->SetDisposition(CCSBot::ENGAGE_AND_INVESTIGATE);
 				me->SetLookAt("CSO Boss Target", &targetPos, PRIORITY_HIGH, 0.5f);
 				me->PrimaryAttack();
+				return;
+			}
+
+			if (TheCSBots()->HasCSOObjective() && TheCSBots()->GetCSOObjectiveType() == CCSBotManager::CSO_OBJ_ESCAPE)
+			{
+				const Vector &objPos = TheCSBots()->GetCSOObjectivePos();
+				me->SetTask(CCSBot::ESCAPE_RUN);
+				me->SetDisposition(CCSBot::OPPORTUNITY_FIRE);
+				me->Run();
+				me->MoveTo(&objPos, FASTEST_ROUTE);
 				return;
 			}
 		}

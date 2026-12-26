@@ -148,6 +148,32 @@ public:
 		return (s == SCENARIO_ZOMBIE_SCENARIO || s == SCENARIO_BATTLE_RUSH);
 	}
 
+	// External CSO objective API (callable by AMX Mod X / Metamod plugins via server commands)
+	enum CSOObjectiveType
+	{
+		CSO_OBJ_NONE = 0,
+		CSO_OBJ_SUPPLY = 1,
+		CSO_OBJ_BOSS = 2,
+		CSO_OBJ_ESCAPE = 3,
+		CSO_OBJ_CAMP = 4
+	};
+
+	void SetCSOObjective(const Vector &pos, int type = CSO_OBJ_ESCAPE)
+	{
+		m_csoObjectivePos = pos;
+		m_csoObjectiveType = type;
+		m_hasCSOObjective = (type != CSO_OBJ_NONE);
+	}
+	void ClearCSOObjective()
+	{
+		m_hasCSOObjective = false;
+		m_csoObjectiveType = CSO_OBJ_NONE;
+		m_csoObjectivePos = Vector(0, 0, 0);
+	}
+	bool HasCSOObjective() const { return m_hasCSOObjective; }
+	const Vector &GetCSOObjectivePos() const { return m_csoObjectivePos; }
+	int GetCSOObjectiveType() const { return m_csoObjectiveType; }
+
 	// "zones"
 	// depending on the game mode, these are bomb zones, rescue zones, etc.
 	enum { MAX_ZONES = 4 };						// max # of zones in a map
@@ -298,6 +324,11 @@ private:
 	bool m_isRespawnStarted;
 	bool m_canRespawn;
 	bool m_bServerActive;
+
+	// Dynamic CSO objective state (set via bot_cso_set_objective / bot_cso_clear_objective)
+	bool m_hasCSOObjective;
+	int m_csoObjectiveType;
+	Vector m_csoObjectivePos;
 };
 
 inline int OtherTeam(int team)

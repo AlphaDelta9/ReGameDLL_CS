@@ -55,6 +55,8 @@ CCSBotManager::CCSBotManager()
 
 	m_bServerActive = false;
 
+	ClearCSOObjective();
+
 	TheBotPhrases = new BotPhraseManager;
 	// load the database of bot radio chatter
 	TheBotPhrases->Initialize("BotChatter.db", 0);
@@ -288,6 +290,8 @@ void CCSBotManager::AddServerCommands()
 	AddServerCommand("bot_pistols_only");
 	AddServerCommand("bot_snipers_only");
 	AddServerCommand("bot_all_weapons");
+	AddServerCommand("bot_cso_set_objective");
+	AddServerCommand("bot_cso_clear_objective");
 	AddServerCommand("entity_dump");
 	AddServerCommand("bot_nav_delete");
 	AddServerCommand("bot_nav_split");
@@ -397,6 +401,23 @@ void CCSBotManager::ServerCommand(const char *pcmd)
 	else if (FStrEq(pcmd, "bot_add_ct"))
 	{
 		BotAddCommand(BOT_TEAM_CT, FROM_CONSOLE);
+	}
+	else if (FStrEq(pcmd, "bot_cso_set_objective"))
+	{
+		if (CMD_ARGC() >= 4)
+		{
+			Vector objPos(Q_atof(CMD_ARGV(1)), Q_atof(CMD_ARGV(2)), Q_atof(CMD_ARGV(3)));
+			int objType = (CMD_ARGC() >= 5) ? Q_atoi(CMD_ARGV(4)) : CSO_OBJ_ESCAPE;
+			SetCSOObjective(objPos, objType);
+		}
+		else
+		{
+			CONSOLE_ECHO("Usage: bot_cso_set_objective <x> <y> <z> [type: 0=clear, 1=supply, 2=boss, 3=escape, 4=camp]\n");
+		}
+	}
+	else if (FStrEq(pcmd, "bot_cso_clear_objective"))
+	{
+		ClearCSOObjective();
 	}
 	else if (FStrEq(pcmd, "bot_kill"))
 	{
@@ -897,6 +918,9 @@ void CCSBotManager::MaintainBotQuota()
 #endif
 
 	if (m_isLearningMap)
+		return;
+
+	if (cv_bot_cso_ignore_quota_balance.value > 0.0f)
 		return;
 
 	int totalHumansInGame = UTIL_HumansInGame();
