@@ -47,6 +47,13 @@ bool HasDefaultPistol(CCSBot *me)
 // Buy weapons, armor, etc.
 void BuyState::OnEnter(CCSBot *me)
 {
+	if (!TheCSBots()->AllowCSOBuy() || me->IsCSOZombie())
+	{
+		m_doneBuying = true;
+		me->Idle();
+		return;
+	}
+
 	m_retries = 0;
 	m_prefRetries = 0;
 	m_prefIndex = 0;

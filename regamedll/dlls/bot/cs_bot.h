@@ -437,12 +437,27 @@ public:
 		MOVE_TO_SNIPER_SPOT,
 		SNIPING,
 
+		// CSO native tasks
+		ZOMBIE_HUNT_HUMAN,
+		HUMAN_DEFEND_CAMP,
+		ATTACK_BOSS_ENTITY,
+		ESCAPE_RUN,
+		COLLECT_SUPPLY,
+
 		NUM_TASKS
 	};
 
 	void SetTask(TaskType task, CBaseEntity *pEntity = nullptr);				// set our current "task"
 	TaskType GetTask() const;
 	CBaseEntity *GetTaskEntity();
+
+	// CSO native helpers
+	void SetEntityTarget(CBaseEntity *pTarget) { m_entityTarget = pTarget; }
+	CBaseEntity *GetEntityTarget() const { return static_cast<CBaseEntity *>(const_cast<EHANDLE &>(m_entityTarget)); }
+	bool IsCSOZombie() const { return TheCSBots()->IsCSOZombiePlayer(const_cast<CCSBot *>(this)); }
+	CBaseEntity *FindBestNonPlayerTarget() const;
+	CNavArea *FindClosestNavAreaWithAttribute(unsigned int attrMask, float maxRange = 2500.0f) const;
+	EHANDLE m_entityTarget;
 
 	// behavior modifiers
 	enum DispositionType

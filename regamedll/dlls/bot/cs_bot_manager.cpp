@@ -168,6 +168,9 @@ bool CCSBotManager::IsWeaponUseable(CBasePlayerItem *item) const
 	if (item->m_iId == WEAPON_C4)
 		return true;
 
+	if (cv_bot_cso_custom_weapons.value > 0.0f && (item->m_iId <= 0 || item->m_iId > WEAPON_P90))
+		return true;
+
 	WeaponClassType weaponClass = WeaponIDToWeaponClass(item->m_iId);
 
 	if ((!AllowShotguns()          && weaponClass == WEAPONCLASS_SHOTGUN)
@@ -217,6 +220,13 @@ bool CCSBotManager::IsOnDefense(CBasePlayer *pPlayer) const
 
 	case SCENARIO_ESCORT_VIP:
 		return (pPlayer->m_iTeam == TERRORIST);
+
+	case SCENARIO_ZOMBIE:
+	case SCENARIO_ZOMBIE_ESCAPE:
+		return !IsCSOZombiePlayer(pPlayer);
+
+	case SCENARIO_BATTLE_RUSH:
+		return (pPlayer->m_iTeam == CT);
 	}
 
 	return false;

@@ -58,6 +58,15 @@ cvar_t cv_bot_defer_to_human         = { "bot_defer_to_human", "0", FCVAR_SERVER
 cvar_t cv_bot_chatter                = { "bot_chatter", "normal", FCVAR_SERVER, 0.0f, nullptr };
 cvar_t cv_bot_profile_db             = { "bot_profile_db", "BotProfile.db", FCVAR_SERVER, 0.0f, nullptr };
 
+// CSO native bot mode CVars
+cvar_t cv_bot_cso_mode               = { "bot_cso_mode", "0", FCVAR_SERVER, 0.0f, nullptr };               // 0=auto, 1=zombie, 2=scenario, 3=battle_rush, 4=zombie_escape, 5=gun_dm
+cvar_t cv_bot_cso_allow_buy          = { "bot_cso_allow_buy", "1", FCVAR_SERVER, 0.0f, nullptr };
+cvar_t cv_bot_cso_ffa                = { "bot_cso_ffa", "0", FCVAR_SERVER, 0.0f, nullptr };
+cvar_t cv_bot_cso_target_nonplayer   = { "bot_cso_target_nonplayer", "1", FCVAR_SERVER, 0.0f, nullptr };
+cvar_t cv_bot_cso_custom_weapons     = { "bot_cso_custom_weapons", "1", FCVAR_SERVER, 0.0f, nullptr };
+cvar_t cv_bot_cso_zombie_team        = { "bot_cso_zombie_team", "1", FCVAR_SERVER, 0.0f, nullptr };        // 1=TERRORIST, 2=CT
+cvar_t cv_bot_cso_ignore_quota_balance = { "bot_cso_ignore_quota_balance", "0", FCVAR_SERVER, 0.0f, nullptr };
+
 #ifdef REGAMEDLL_ADD
 cvar_t cv_bot_deathmatch             = { "bot_deathmatch", "0", FCVAR_SERVER, 0.0f, nullptr };
 cvar_t cv_bot_quota_mode             = { "bot_quota_mode", "normal", FCVAR_SERVER, 0.0f, nullptr };
@@ -129,6 +138,14 @@ void Bot_RegisterCVars()
 	CVAR_REGISTER(&cv_bot_defer_to_human);
 	CVAR_REGISTER(&cv_bot_chatter);
 	CVAR_REGISTER(&cv_bot_profile_db);
+
+	CVAR_REGISTER(&cv_bot_cso_mode);
+	CVAR_REGISTER(&cv_bot_cso_allow_buy);
+	CVAR_REGISTER(&cv_bot_cso_ffa);
+	CVAR_REGISTER(&cv_bot_cso_target_nonplayer);
+	CVAR_REGISTER(&cv_bot_cso_custom_weapons);
+	CVAR_REGISTER(&cv_bot_cso_zombie_team);
+	CVAR_REGISTER(&cv_bot_cso_ignore_quota_balance);
 
 #ifdef REGAMEDLL_ADD
 	CVAR_REGISTER(&cv_bot_deathmatch);

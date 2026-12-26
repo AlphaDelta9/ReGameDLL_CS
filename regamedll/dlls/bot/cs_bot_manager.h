@@ -89,11 +89,28 @@ public:
 		SCENARIO_DEFUSE_BOMB,
 		SCENARIO_RESCUE_HOSTAGES,
 		SCENARIO_ESCORT_VIP,
-		SCENARIO_ESCAPE
+		SCENARIO_ESCAPE,
+
+		// Counter-Strike Online native scenarios
+		SCENARIO_ZOMBIE,
+		SCENARIO_ZOMBIE_SCENARIO,
+		SCENARIO_BATTLE_RUSH,
+		SCENARIO_ZOMBIE_ESCAPE,
+		SCENARIO_GUN_DEATHMATCH
 	};
 
 	GameScenarioType GetScenario() const
 	{
+		switch (static_cast<int>(cv_bot_cso_mode.value))
+		{
+		case 1: return SCENARIO_ZOMBIE;
+		case 2: return SCENARIO_ZOMBIE_SCENARIO;
+		case 3: return SCENARIO_BATTLE_RUSH;
+		case 4: return SCENARIO_ZOMBIE_ESCAPE;
+		case 5: return SCENARIO_GUN_DEATHMATCH;
+		default: break;
+		}
+
 #ifdef REGAMEDLL_ADD
 		// if we have included deathmatch mode, so set the game type like SCENARIO_DEATHMATCH
 		if (cv_bot_deathmatch.value > 0)
@@ -101,6 +118,34 @@ public:
 #endif
 
 		return m_gameScenario;
+	}
+
+	// CSO mode helpers
+	bool IsCSOZombieMode() const { GameScenarioType s = GetScenario(); return (s == SCENARIO_ZOMBIE || s == SCENARIO_ZOMBIE_ESCAPE); }
+	bool IsCSOZombiePlayer(CBasePlayer *pPlayer) const
+	{
+		if (!pPlayer || !IsCSOZombieMode())
+			return false;
+
+		int zombieTeam = static_cast<int>(cv_bot_cso_zombie_team.value);
+		return (pPlayer->m_iTeam == (zombieTeam == 2 ? CT : TERRORIST));
+	}
+	bool AllowCSOBuy() const
+	{
+		if (cv_bot_cso_allow_buy.value <= 0.0f)
+			return false;
+
+		GameScenarioType s = GetScenario();
+		return (s != SCENARIO_GUN_DEATHMATCH);
+	}
+	bool IsCSOFFA() const { return cv_bot_cso_ffa.value > 0.0f; }
+	bool ShouldTargetNonPlayers() const
+	{
+		if (cv_bot_cso_target_nonplayer.value <= 0.0f)
+			return false;
+
+		GameScenarioType s = GetScenario();
+		return (s == SCENARIO_ZOMBIE_SCENARIO || s == SCENARIO_BATTLE_RUSH);
 	}
 
 	// "zones"

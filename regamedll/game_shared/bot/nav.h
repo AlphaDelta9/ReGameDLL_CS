@@ -69,6 +69,12 @@ enum NavAttributeType
 	NAV_JUMP    = 0x02, // must jump to traverse this area
 	NAV_PRECISE = 0x04, // do not adjust for obstacles, just move along area
 	NAV_NO_JUMP = 0x08, // inhibit discontinuity jumping
+
+	// CSO mode navigation attributes (backward-compatible upper bits)
+	NAV_CSO_ZOMBIE_CAMP = 0x10, // human hold/camp spot for Zombie modes
+	NAV_CSO_ESCAPE_GOAL = 0x20, // progressive checkpoint / goal for Zombie Escape
+	NAV_CSO_BOSS_DANGER = 0x40, // hazard / boss zone for Scenario & Battle Rush
+	NAV_CSO_SUPPLY_SPOT = 0x80, // supply box spawn area for ZB2/ZB3
 };
 
 enum NavNotifyDestroyType

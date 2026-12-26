@@ -219,6 +219,19 @@ void AttackState::OnUpdate(CCSBot *me)
 		}
 	}
 
+	// CSO zombies always rush aggressively with melee without retreating
+	if (me->IsCSOZombie())
+	{
+		m_crouchAndHold = false;
+		me->StandUp();
+		me->EquipKnife();
+		me->ForceRun(5.0f);
+		me->Hurry(10.0f);
+		me->MoveTo(&pEnemy->pev->origin, FASTEST_ROUTE);
+		me->FireWeaponAtEnemy();
+		return;
+	}
+
 	// Knife fighting
 	// We need to pathfind right to the enemy to cut him
 	if (me->IsUsingKnife())

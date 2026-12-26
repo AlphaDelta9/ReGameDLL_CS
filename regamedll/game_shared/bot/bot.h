@@ -430,6 +430,9 @@ inline bool CBot::IsPlayerLookingAtMe(CBasePlayer *pOther) const
 
 inline CBot::BotRelationshipTeam CBot::BotRelationship(CBasePlayer *pTarget) const
 {
+	if (cv_bot_cso_ffa.value > 0.0f)
+		return BOT_ENEMY;
+
 #ifdef REGAMEDLL_ADD
 	if (CSGameRules()->IsFreeForAll())
 		return BOT_ENEMY;

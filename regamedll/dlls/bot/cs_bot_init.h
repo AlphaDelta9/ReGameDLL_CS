@@ -69,3 +69,12 @@ extern cvar_t cv_bot_excellent_morale;
 #else
 extern cvar_t cv_bot_quota_match;
 #endif
+
+// CSO native bot mode CVars
+extern cvar_t cv_bot_cso_mode;
+extern cvar_t cv_bot_cso_allow_buy;
+extern cvar_t cv_bot_cso_ffa;
+extern cvar_t cv_bot_cso_target_nonplayer;
+extern cvar_t cv_bot_cso_custom_weapons;
+extern cvar_t cv_bot_cso_zombie_team;
+extern cvar_t cv_bot_cso_ignore_quota_balance;

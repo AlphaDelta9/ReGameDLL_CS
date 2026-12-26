@@ -667,6 +667,82 @@ bool CCSBot::BendLineOfSight(const Vector *eye, const Vector *point, Vector *ben
 	return false;
 }
 
+// Scan map entities for CSO non-player threats (bosses, NPC monsters, breakable objectives)
+CBaseEntity *CCSBot::FindBestNonPlayerTarget() const
+{
+	if (!TheCSBots()->ShouldTargetNonPlayers())
+		return nullptr;
+
+	CBaseEntity *bestTarget = nullptr;
+	float bestDistSq = 9999999999.0f;
+
+	for (int i = gpGlobals->maxClients + 1; i < gpGlobals->maxEntities; i++)
+	{
+		edict_t *pEdict = INDEXENT(i);
+		if (!pEdict || pEdict->free)
+			continue;
+
+		CBaseEntity *pEnt = CBaseEntity::Instance(pEdict);
+		if (!pEnt || !pEnt->pev)
+			continue;
+
+		if (pEnt->pev->takedamage == DAMAGE_NO || pEnt->pev->health <= 0.0f)
+			continue;
+
+		if (pEnt->pev->effects & EF_NODRAW)
+			continue;
+
+		const char *classname = STRING(pEnt->pev->classname);
+		if (!classname || !classname[0])
+			continue;
+
+		bool isCSOTarget = (Q_strnicmp(classname, "monster_", 8) == 0
+			|| Q_strstr(classname, "brboss") != nullptr
+			|| Q_strstr(classname, "boss") != nullptr
+			|| Q_strstr(classname, "zombie_npc") != nullptr
+			|| Q_stricmp(classname, "func_breakable") == 0);
+
+		if (!isCSOTarget)
+			continue;
+
+		Vector targetPos = pEnt->Center();
+		if (!IsVisible(&targetPos, false))
+			continue;
+
+		float distSq = (targetPos - pev->origin).LengthSquared();
+		if (distSq < bestDistSq)
+		{
+			bestDistSq = distSq;
+			bestTarget = pEnt;
+		}
+	}
+
+	return bestTarget;
+}
+
+// Find the nearest nav area carrying a given CSO attribute bitmask
+CNavArea *CCSBot::FindClosestNavAreaWithAttribute(unsigned int attrMask, float maxRange) const
+{
+	CNavArea *bestArea = nullptr;
+	float bestDistSq = maxRange * maxRange;
+
+	for (NavAreaList::const_iterator it = TheNavAreaList.begin(); it != TheNavAreaList.end(); ++it)
+	{
+		CNavArea *area = *it;
+		if (!area || (area->GetAttributes() & attrMask) == 0)
+			continue;
+
+		float distSq = (*area->GetCenter() - pev->origin).LengthSquared();
+		if (distSq < bestDistSq)
+		{
+			bestDistSq = distSq;
+			bestArea = area;
+		}
+	}
+
+	return bestArea;
+}
+
 CBasePlayer *CCSBot::FindMostDangerousThreat()
 {
 	// maximum number of simulataneously attendable threats

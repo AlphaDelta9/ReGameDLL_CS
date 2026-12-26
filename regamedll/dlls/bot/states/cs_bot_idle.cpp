@@ -114,6 +114,121 @@ void IdleState::OnUpdate(CCSBot *me)
 	// Scenario logic
 	switch (TheCSBots()->GetScenario())
 	{
+	case CCSBotManager::SCENARIO_GUN_DEATHMATCH:
+	{
+		me->SetTask(CCSBot::SEEK_AND_DESTROY);
+		me->SetDisposition(CCSBot::ENGAGE_AND_INVESTIGATE);
+		me->Run();
+		me->Hunt();
+		return;
+	}
+
+	case CCSBotManager::SCENARIO_ZOMBIE:
+	{
+		if (me->IsCSOZombie())
+		{
+			me->EquipKnife();
+			me->SetTask(CCSBot::ZOMBIE_HUNT_HUMAN);
+			me->SetDisposition(CCSBot::ENGAGE_AND_INVESTIGATE);
+			me->Run();
+			me->Hunt();
+			return;
+		}
+
+		// Human bot: prefer marked zombie camp spot, otherwise defend/hunt
+		CNavArea *campArea = me->FindClosestNavAreaWithAttribute(NAV_CSO_ZOMBIE_CAMP, 2000.0f);
+		if (campArea)
+		{
+			me->SetTask(CCSBot::HUMAN_DEFEND_CAMP);
+			me->SetDisposition(CCSBot::OPPORTUNITY_FIRE);
+			me->Hide(campArea, RANDOM_FLOAT(10.0f, 25.0f));
+			return;
+		}
+
+		me->SetTask(CCSBot::SEEK_AND_DESTROY);
+		me->SetDisposition(CCSBot::ENGAGE_AND_INVESTIGATE);
+		me->Hunt();
+		return;
+	}
+
+	case CCSBotManager::SCENARIO_ZOMBIE_ESCAPE:
+	{
+		if (me->IsCSOZombie())
+		{
+			me->EquipKnife();
+			me->SetTask(CCSBot::ZOMBIE_HUNT_HUMAN);
+			me->SetDisposition(CCSBot::ENGAGE_AND_INVESTIGATE);
+			me->Run();
+			me->Hunt();
+			return;
+		}
+
+		CNavArea *escapeArea = me->FindClosestNavAreaWithAttribute(NAV_CSO_ESCAPE_GOAL, 6000.0f);
+		if (escapeArea)
+		{
+			me->SetTask(CCSBot::ESCAPE_RUN);
+			me->SetDisposition(CCSBot::OPPORTUNITY_FIRE);
+			me->Run();
+			me->MoveTo(escapeArea->GetCenter(), FASTEST_ROUTE);
+			return;
+		}
+
+		const CCSBotManager::Zone *escapeZone = TheCSBots()->GetClosestZone(me->GetLastKnownArea(), PathCost(me, FASTEST_ROUTE));
+		if (escapeZone)
+		{
+			const Vector *zonePos = TheCSBots()->GetRandomPositionInZone(escapeZone);
+			if (zonePos)
+			{
+				me->SetTask(CCSBot::ESCAPE_RUN);
+				me->SetDisposition(CCSBot::OPPORTUNITY_FIRE);
+				me->Run();
+				me->MoveTo(zonePos, FASTEST_ROUTE);
+				return;
+			}
+		}
+
+		me->Hunt();
+		return;
+	}
+
+	case CCSBotManager::SCENARIO_ZOMBIE_SCENARIO:
+	{
+		CBaseEntity *pBoss = me->FindBestNonPlayerTarget();
+		if (pBoss)
+		{
+			Vector targetPos = pBoss->Center();
+			me->SetEntityTarget(pBoss);
+			me->SetTask(CCSBot::ATTACK_BOSS_ENTITY, pBoss);
+			me->SetDisposition(CCSBot::ENGAGE_AND_INVESTIGATE);
+			me->SetLookAt("CSO Boss Target", &targetPos, PRIORITY_HIGH, 0.5f);
+			me->PrimaryAttack();
+			me->MoveTo(&targetPos, FASTEST_ROUTE);
+			return;
+		}
+
+		me->Hunt();
+		return;
+	}
+
+	case CCSBotManager::SCENARIO_BATTLE_RUSH:
+	{
+		// Engage non-player boss target when visible and not handling C4
+		if (!me->IsCarryingBomb() && !me->GetGameState()->IsBombPlanted())
+		{
+			CBaseEntity *pBoss = me->FindBestNonPlayerTarget();
+			if (pBoss)
+			{
+				Vector targetPos = pBoss->Center();
+				me->SetEntityTarget(pBoss);
+				me->SetTask(CCSBot::ATTACK_BOSS_ENTITY, pBoss);
+				me->SetDisposition(CCSBot::ENGAGE_AND_INVESTIGATE);
+				me->SetLookAt("CSO Boss Target", &targetPos, PRIORITY_HIGH, 0.5f);
+				me->PrimaryAttack();
+				return;
+			}
+		}
+		// Fall through to standard C4/Defuse logic below
+	}
 	case CCSBotManager::SCENARIO_DEFUSE_BOMB:
 	{
 		// if this is a bomb game and we have the bomb, go plant it
